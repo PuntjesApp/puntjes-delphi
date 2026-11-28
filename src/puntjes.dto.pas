@@ -1,6 +1,6 @@
 // DTOs for Puntjes
 // - Puntjes Loyalty API
-// - version 2.6.0
+// - version 2.7.0
 unit puntjes.dto;
 
 {$I mormot.defines.inc}
@@ -120,6 +120,14 @@ type
   // Which shape this is.
   TWinBackCampaignConfigDataType = (
     winBackCampaignConfigDataTypeNone, winBackCampaignConfigDataTypeWinBack);
+  // Whether a gift card can still be used: cancelled wins over used up, used up
+  // over ended, otherwise open.
+  TGiftCardStatus = (
+    giftCardStatusNone, giftCardStatusCancelled, giftCardStatusEnded, giftCardStatusOpen, giftCardStatusUsedUp);
+  // Whether the shop knows at the sale what the gift card buys, which decides the
+  // VAT moment.
+  TGiftCardVatKind = (
+    giftCardVatKindNone, giftCardVatKindMultiPurpose, giftCardVatKindSinglePurpose);
   TListLedgerEntriesType = (
     listLedgerEntriesTypeNone, listLedgerEntriesTypeEarn, listLedgerEntriesTypeAdjust, listLedgerEntriesTypeRedeem,
     listLedgerEntriesTypeExpire);
@@ -1271,6 +1279,51 @@ type
   end;
   PWinBackCampaignConfigData = ^TWinBackCampaignConfigData;
 
+  // from #/components/schemas/GiftCardApiData
+  TGiftCardApiData = packed record
+    // The last 4 characters of the code, for the receipt.
+    CodeLast4: RawUtf8;
+    // What the gift card still holds, in cents.
+    AmountLeftCents: integer;
+    // The last day the gift card works (YYYY-MM-DD, Brussels time).
+    EndsOn: RawUtf8;
+    Status: TGiftCardStatus;
+    VatKind: TGiftCardVatKind;
+  end;
+  PGiftCardApiData = ^TGiftCardApiData;
+
+  // from #/components/schemas/LookupGiftCardApiData
+  TLookupGiftCardApiData = packed record
+    Code: RawUtf8;
+  end;
+  PLookupGiftCardApiData = ^TLookupGiftCardApiData;
+
+  // from #/components/schemas/RedeemGiftCardApiData
+  TRedeemGiftCardApiData = packed record
+    Code: RawUtf8;
+    AmountCents: integer;
+    IdempotencyKey: RawUtf8;
+    Branch: variant;
+  end;
+  PRedeemGiftCardApiData = ^TRedeemGiftCardApiData;
+
+  // from #/components/schemas/LoadGiftCardApiData
+  TLoadGiftCardApiData = packed record
+    Code: RawUtf8;
+    AmountCents: integer;
+    IdempotencyKey: RawUtf8;
+    EndsOn: variant;
+    Branch: variant;
+  end;
+  PLoadGiftCardApiData = ^TLoadGiftCardApiData;
+
+  // from #/components/schemas/UndoGiftCardLoadApiData
+  TUndoGiftCardLoadApiData = packed record
+    Code: RawUtf8;
+    IdempotencyKey: RawUtf8;
+  end;
+  PUndoGiftCardLoadApiData = ^TUndoGiftCardLoadApiData;
+
   // from #/components/schemas/LookupCustomerResponse
   TLookupCustomerResponse = packed record
     Data: TCustomerLookupData;
@@ -1563,6 +1616,30 @@ type
   end;
   PCheckHealthResponse = ^TCheckHealthResponse;
 
+  // from #/components/schemas/LookupGiftCardResponse
+  TLookupGiftCardResponse = packed record
+    Data: TGiftCardApiData;
+  end;
+  PLookupGiftCardResponse = ^TLookupGiftCardResponse;
+
+  // from #/components/schemas/RedeemGiftCardResponse
+  TRedeemGiftCardResponse = packed record
+    Data: TGiftCardApiData;
+  end;
+  PRedeemGiftCardResponse = ^TRedeemGiftCardResponse;
+
+  // from #/components/schemas/LoadGiftCardResponse
+  TLoadGiftCardResponse = packed record
+    Data: TGiftCardApiData;
+  end;
+  PLoadGiftCardResponse = ^TLoadGiftCardResponse;
+
+  // from #/components/schemas/UndoGiftCardLoadResponse
+  TUndoGiftCardLoadResponse = packed record
+    Data: TGiftCardApiData;
+  end;
+  PUndoGiftCardLoadResponse = ^TUndoGiftCardLoadResponse;
+
 
 
 const
@@ -1625,6 +1702,10 @@ const
     '', 'percentage');
   _TWinBackCampaignConfigDataType: array[TWinBackCampaignConfigDataType] of RawUtf8 = (
     '', 'win_back');
+  _TGiftCardStatus: array[TGiftCardStatus] of RawUtf8 = (
+    '', 'cancelled', 'ended', 'open', 'used_up');
+  _TGiftCardVatKind: array[TGiftCardVatKind] of RawUtf8 = (
+    '', 'multi_purpose', 'single_purpose');
   _TListLedgerEntriesType: array[TListLedgerEntriesType] of RawUtf8 = (
     '', 'earn', 'adjust', 'redeem', 'expire');
   _TDownloadWalletPassPlatform: array[TDownloadWalletPassPlatform] of RawUtf8 = (
@@ -1838,6 +1919,14 @@ const
     'created_at:variant updated_at:variant';
   _TWinBackCampaignConfigData = 'months:integer gift:variant branch_ids:TIntegerDynArray ' +
     'customer_group_ids:TIntegerDynArray type:TWinBackCampaignConfigDataType';
+  _TGiftCardApiData = 'code_last4:RawUtf8 amount_left_cents:integer ends_on:RawUtf8 ' +
+    'status:TGiftCardStatus vat_kind:TGiftCardVatKind';
+  _TLookupGiftCardApiData = 'code:RawUtf8';
+  _TRedeemGiftCardApiData = 'code:RawUtf8 amount_cents:integer idempotency_key:RawUtf8 ' +
+    'branch:variant';
+  _TLoadGiftCardApiData = 'code:RawUtf8 amount_cents:integer idempotency_key:RawUtf8 ' +
+    'ends_on:variant branch:variant';
+  _TUndoGiftCardLoadApiData = 'code:RawUtf8 idempotency_key:RawUtf8';
   _TLookupCustomerResponse = 'data:TCustomerLookupData';
   _TRegisterCustomerResponse = 'data:TCustomerData';
   _TReplaceCustomerByExternalIdResponse = 'data:TCustomerData';
@@ -1890,6 +1979,10 @@ const
   _TRotateClientSecretResponse = 'data:TNewClientSecretData';
   _TCheckHealthResponseData = 'status:RawUtf8';
   _TCheckHealthResponse = 'data:TCheckHealthResponseData';
+  _TLookupGiftCardResponse = 'data:TGiftCardApiData';
+  _TRedeemGiftCardResponse = 'data:TGiftCardApiData';
+  _TLoadGiftCardResponse = 'data:TGiftCardApiData';
+  _TUndoGiftCardLoadResponse = 'data:TGiftCardApiData';
 
 
 procedure RegisterRtti;
@@ -1924,6 +2017,8 @@ begin
     TypeInfo(TVoucherPercentageDiscountDataKind), nil, @_TVoucherPercentageDiscountDataKind,
     TypeInfo(TVoucherPercentageDiscountDataType), nil, @_TVoucherPercentageDiscountDataType,
     TypeInfo(TWinBackCampaignConfigDataType), nil, @_TWinBackCampaignConfigDataType,
+    TypeInfo(TGiftCardStatus), nil, @_TGiftCardStatus,
+    TypeInfo(TGiftCardVatKind), nil, @_TGiftCardVatKind,
     TypeInfo(TListLedgerEntriesType), nil, @_TListLedgerEntriesType,
     TypeInfo(TDownloadWalletPassPlatform), nil, @_TDownloadWalletPassPlatform,
     TypeInfo(TListCustomerRedemptionsStatus), nil, @_TListCustomerRedemptionsStatus,
@@ -2017,6 +2112,11 @@ begin
     TypeInfo(TVoucherPercentageDiscountData), _TVoucherPercentageDiscountData,
     TypeInfo(TWalletData), _TWalletData,
     TypeInfo(TWinBackCampaignConfigData), _TWinBackCampaignConfigData,
+    TypeInfo(TGiftCardApiData), _TGiftCardApiData,
+    TypeInfo(TLookupGiftCardApiData), _TLookupGiftCardApiData,
+    TypeInfo(TRedeemGiftCardApiData), _TRedeemGiftCardApiData,
+    TypeInfo(TLoadGiftCardApiData), _TLoadGiftCardApiData,
+    TypeInfo(TUndoGiftCardLoadApiData), _TUndoGiftCardLoadApiData,
     TypeInfo(TLookupCustomerResponse), _TLookupCustomerResponse,
     TypeInfo(TRegisterCustomerResponse), _TRegisterCustomerResponse,
     TypeInfo(TReplaceCustomerByExternalIdResponse), _TReplaceCustomerByExternalIdResponse,
@@ -2063,7 +2163,11 @@ begin
     TypeInfo(TCreatePartnerApiClientResponse), _TCreatePartnerApiClientResponse,
     TypeInfo(TRotateClientSecretResponse), _TRotateClientSecretResponse,
     TypeInfo(TCheckHealthResponseData), _TCheckHealthResponseData,
-    TypeInfo(TCheckHealthResponse), _TCheckHealthResponse]);
+    TypeInfo(TCheckHealthResponse), _TCheckHealthResponse,
+    TypeInfo(TLookupGiftCardResponse), _TLookupGiftCardResponse,
+    TypeInfo(TRedeemGiftCardResponse), _TRedeemGiftCardResponse,
+    TypeInfo(TLoadGiftCardResponse), _TLoadGiftCardResponse,
+    TypeInfo(TUndoGiftCardLoadResponse), _TUndoGiftCardLoadResponse]);
 end;
 
 initialization

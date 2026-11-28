@@ -1,6 +1,6 @@
 // Client unit for Puntjes
 // - Puntjes Loyalty API
-// - version 2.6.0
+// - version 2.7.0
 unit puntjes.client;
 
 {$I mormot.defines.inc}
@@ -925,6 +925,86 @@ type
     // - 500 [EErrorResponse]
     function CheckHealth(): TCheckHealthResponse;
 
+
+    // --------------------
+    //  GIFT CARDS METHODS
+    // --------------------
+
+    // lookupGiftCard [post] /gift-cards/lookup
+    //
+    //
+    // Params:
+    // - [body] Payload  (required)
+    //
+    // Responses:
+    // - 200 (main)
+    // - 400 [EErrorResponse]
+    // - 401 [EErrorResponse]
+    // - 403 [EErrorResponse]
+    // - 404 [EErrorResponse]
+    // - 415 [EErrorResponse]
+    // - 422 [EErrorResponse]
+    // - 429 [EErrorResponse]
+    // - 500 [EErrorResponse]
+    function LookupGiftCard(
+      const Payload: TLookupGiftCardApiData): TLookupGiftCardResponse;
+
+    // redeemGiftCard [post] /gift-cards/redeem
+    //
+    //
+    // Params:
+    // - [body] Payload  (required)
+    //
+    // Responses:
+    // - 200 (main)
+    // - 400 [EErrorResponse]
+    // - 401 [EErrorResponse]
+    // - 403 [EErrorResponse]
+    // - 404 [EErrorResponse]
+    // - 415 [EErrorResponse]
+    // - 422 [EErrorResponse]
+    // - 429 [EErrorResponse]
+    // - 500 [EErrorResponse]
+    function RedeemGiftCard(
+      const Payload: TRedeemGiftCardApiData): TRedeemGiftCardResponse;
+
+    // loadGiftCard [post] /gift-cards/load
+    //
+    //
+    // Params:
+    // - [body] Payload  (required)
+    //
+    // Responses:
+    // - 200 (main)
+    // - 400 [EErrorResponse]
+    // - 401 [EErrorResponse]
+    // - 403 [EErrorResponse]
+    // - 404 [EErrorResponse]
+    // - 415 [EErrorResponse]
+    // - 422 [EErrorResponse]
+    // - 429 [EErrorResponse]
+    // - 500 [EErrorResponse]
+    function LoadGiftCard(const Payload: TLoadGiftCardApiData): TLoadGiftCardResponse;
+
+    // undoGiftCardLoad [post] /gift-cards/load/undo
+    //
+    //
+    // Params:
+    // - [body] Payload  (required)
+    //
+    // Responses:
+    // - 200 (main)
+    // - 400 [EErrorResponse]
+    // - 401 [EErrorResponse]
+    // - 403 [EErrorResponse]
+    // - 404 [EErrorResponse]
+    // - 415 [EErrorResponse]
+    // - 422 [EErrorResponse]
+    // - 429 [EErrorResponse]
+    // - 500 [EErrorResponse]
+    function UndoGiftCardLoad(
+      const Payload: TUndoGiftCardLoadApiData): TUndoGiftCardLoadResponse;
+
     // access to the associated HTTP/JSON client instance
     property JsonClient: IJsonClient
       read fClient write fClient;
@@ -1604,6 +1684,34 @@ function TPuntjesClient.CheckHealth(): TCheckHealthResponse;
 begin
   fClient.Request('GET', '/health', [], [], [],
     result, TypeInfo(TCheckHealthResponse), OnError12);
+end;
+
+function TPuntjesClient.LookupGiftCard(
+  const Payload: TLookupGiftCardApiData): TLookupGiftCardResponse;
+begin
+  fClient.Request('POST', '/gift-cards/lookup', [], [], [],
+    Payload, result, TypeInfo(TLookupGiftCardApiData), TypeInfo(TLookupGiftCardResponse), OnError4);
+end;
+
+function TPuntjesClient.RedeemGiftCard(
+  const Payload: TRedeemGiftCardApiData): TRedeemGiftCardResponse;
+begin
+  fClient.Request('POST', '/gift-cards/redeem', [], [], [],
+    Payload, result, TypeInfo(TRedeemGiftCardApiData), TypeInfo(TRedeemGiftCardResponse), OnError4);
+end;
+
+function TPuntjesClient.LoadGiftCard(
+  const Payload: TLoadGiftCardApiData): TLoadGiftCardResponse;
+begin
+  fClient.Request('POST', '/gift-cards/load', [], [], [],
+    Payload, result, TypeInfo(TLoadGiftCardApiData), TypeInfo(TLoadGiftCardResponse), OnError4);
+end;
+
+function TPuntjesClient.UndoGiftCardLoad(
+  const Payload: TUndoGiftCardLoadApiData): TUndoGiftCardLoadResponse;
+begin
+  fClient.Request('POST', '/gift-cards/load/undo', [], [], [],
+    Payload, result, TypeInfo(TUndoGiftCardLoadApiData), TypeInfo(TUndoGiftCardLoadResponse), OnError4);
 end;
 
 
