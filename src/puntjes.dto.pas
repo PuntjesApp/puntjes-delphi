@@ -1,6 +1,6 @@
 // DTOs for Puntjes
 // - Puntjes Loyalty API
-// - version 2.7.0
+// - version 2.8.0
 unit puntjes.dto;
 
 {$I mormot.defines.inc}
@@ -1324,6 +1324,13 @@ type
   end;
   PUndoGiftCardLoadApiData = ^TUndoGiftCardLoadApiData;
 
+  // from #/components/schemas/UndoGiftCardRedeemApiData
+  TUndoGiftCardRedeemApiData = packed record
+    Code: RawUtf8;
+    IdempotencyKey: RawUtf8;
+  end;
+  PUndoGiftCardRedeemApiData = ^TUndoGiftCardRedeemApiData;
+
   // from #/components/schemas/LookupCustomerResponse
   TLookupCustomerResponse = packed record
     Data: TCustomerLookupData;
@@ -1628,6 +1635,12 @@ type
   end;
   PRedeemGiftCardResponse = ^TRedeemGiftCardResponse;
 
+  // from #/components/schemas/UndoGiftCardRedeemResponse
+  TUndoGiftCardRedeemResponse = packed record
+    Data: TGiftCardApiData;
+  end;
+  PUndoGiftCardRedeemResponse = ^TUndoGiftCardRedeemResponse;
+
   // from #/components/schemas/LoadGiftCardResponse
   TLoadGiftCardResponse = packed record
     Data: TGiftCardApiData;
@@ -1927,6 +1940,7 @@ const
   _TLoadGiftCardApiData = 'code:RawUtf8 amount_cents:integer idempotency_key:RawUtf8 ' +
     'ends_on:variant branch:variant';
   _TUndoGiftCardLoadApiData = 'code:RawUtf8 idempotency_key:RawUtf8';
+  _TUndoGiftCardRedeemApiData = 'code:RawUtf8 idempotency_key:RawUtf8';
   _TLookupCustomerResponse = 'data:TCustomerLookupData';
   _TRegisterCustomerResponse = 'data:TCustomerData';
   _TReplaceCustomerByExternalIdResponse = 'data:TCustomerData';
@@ -1981,6 +1995,7 @@ const
   _TCheckHealthResponse = 'data:TCheckHealthResponseData';
   _TLookupGiftCardResponse = 'data:TGiftCardApiData';
   _TRedeemGiftCardResponse = 'data:TGiftCardApiData';
+  _TUndoGiftCardRedeemResponse = 'data:TGiftCardApiData';
   _TLoadGiftCardResponse = 'data:TGiftCardApiData';
   _TUndoGiftCardLoadResponse = 'data:TGiftCardApiData';
 
@@ -2117,6 +2132,7 @@ begin
     TypeInfo(TRedeemGiftCardApiData), _TRedeemGiftCardApiData,
     TypeInfo(TLoadGiftCardApiData), _TLoadGiftCardApiData,
     TypeInfo(TUndoGiftCardLoadApiData), _TUndoGiftCardLoadApiData,
+    TypeInfo(TUndoGiftCardRedeemApiData), _TUndoGiftCardRedeemApiData,
     TypeInfo(TLookupCustomerResponse), _TLookupCustomerResponse,
     TypeInfo(TRegisterCustomerResponse), _TRegisterCustomerResponse,
     TypeInfo(TReplaceCustomerByExternalIdResponse), _TReplaceCustomerByExternalIdResponse,
@@ -2166,6 +2182,7 @@ begin
     TypeInfo(TCheckHealthResponse), _TCheckHealthResponse,
     TypeInfo(TLookupGiftCardResponse), _TLookupGiftCardResponse,
     TypeInfo(TRedeemGiftCardResponse), _TRedeemGiftCardResponse,
+    TypeInfo(TUndoGiftCardRedeemResponse), _TUndoGiftCardRedeemResponse,
     TypeInfo(TLoadGiftCardResponse), _TLoadGiftCardResponse,
     TypeInfo(TUndoGiftCardLoadResponse), _TUndoGiftCardLoadResponse]);
 end;

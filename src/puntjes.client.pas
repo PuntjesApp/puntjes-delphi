@@ -1,6 +1,6 @@
 // Client unit for Puntjes
 // - Puntjes Loyalty API
-// - version 2.7.0
+// - version 2.8.0
 unit puntjes.client;
 
 {$I mormot.defines.inc}
@@ -968,6 +968,25 @@ type
     function RedeemGiftCard(
       const Payload: TRedeemGiftCardApiData): TRedeemGiftCardResponse;
 
+    // undoGiftCardRedeem [post] /gift-cards/redeem/undo
+    //
+    //
+    // Params:
+    // - [body] Payload  (required)
+    //
+    // Responses:
+    // - 200 (main)
+    // - 400 [EErrorResponse]
+    // - 401 [EErrorResponse]
+    // - 403 [EErrorResponse]
+    // - 404 [EErrorResponse]
+    // - 415 [EErrorResponse]
+    // - 422 [EErrorResponse]
+    // - 429 [EErrorResponse]
+    // - 500 [EErrorResponse]
+    function UndoGiftCardRedeem(
+      const Payload: TUndoGiftCardRedeemApiData): TUndoGiftCardRedeemResponse;
+
     // loadGiftCard [post] /gift-cards/load
     //
     //
@@ -1698,6 +1717,13 @@ function TPuntjesClient.RedeemGiftCard(
 begin
   fClient.Request('POST', '/gift-cards/redeem', [], [], [],
     Payload, result, TypeInfo(TRedeemGiftCardApiData), TypeInfo(TRedeemGiftCardResponse), OnError4);
+end;
+
+function TPuntjesClient.UndoGiftCardRedeem(
+  const Payload: TUndoGiftCardRedeemApiData): TUndoGiftCardRedeemResponse;
+begin
+  fClient.Request('POST', '/gift-cards/redeem/undo', [], [], [],
+    Payload, result, TypeInfo(TUndoGiftCardRedeemApiData), TypeInfo(TUndoGiftCardRedeemResponse), OnError4);
 end;
 
 function TPuntjesClient.LoadGiftCard(
