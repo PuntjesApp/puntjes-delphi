@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/PuntjesApp/puntjes-delphi/compare/v0.11.0...v0.12.0) (2026-12-02)
+
+
+### Features
+
+* regenerate from puntjes-openapi v2.8.0 ([#40](https://github.com/PuntjesApp/puntjes-delphi/issues/40)) ([456afc7](https://github.com/PuntjesApp/puntjes-delphi/commit/456afc739427473ec20a619af195b4ca3d77100f))
+
 ## [0.11.0](https://github.com/PuntjesApp/puntjes-delphi/compare/v0.10.0...v0.11.0) (2026-11-28)
 
 
