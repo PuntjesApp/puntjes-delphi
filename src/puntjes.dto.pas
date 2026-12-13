@@ -1,6 +1,6 @@
 // DTOs for Puntjes
 // - Puntjes Loyalty API
-// - version 2.8.0
+// - version 2.9.0
 unit puntjes.dto;
 
 {$I mormot.defines.inc}
@@ -278,6 +278,7 @@ type
   PCampaignListData = ^TCampaignListData;
   TCampaignListDataDynArray = array of TCampaignListData;
 
+  // from #/components/schemas/CampaignProductRuleData
   TCampaignProductRuleData = packed record
     // Your own identifier for the product, the same one the catalogue uses.
     Sku: RawUtf8;
@@ -285,6 +286,7 @@ type
     Name: RawUtf8;
   end;
   PCampaignProductRuleData = ^TCampaignProductRuleData;
+  TCampaignProductRuleDataDynArray = array of TCampaignProductRuleData;
 
   // from #/components/schemas/CampaignVoucherLookupData
   TCampaignVoucherLookupData = packed record
@@ -858,6 +860,14 @@ type
     CustomerGroupIds: TIntegerDynArray;
     // Which shape this is.
     _Type: TNthPurchaseCampaignConfigDataType;
+    // The most valid vouchers of this card a customer can hold before the next stamp.
+    // Null means no limit.
+    MaxOpenVouchers: variant;
+    // The products that give a stamp, one per unit. Empty with no categories means
+    // every purchase gives one.
+    Products: TCampaignProductRuleDataDynArray;
+    // The product categories that give a stamp, one per unit of a product in them.
+    Categories: TRawUtf8DynArray;
   end;
   PNthPurchaseCampaignConfigData = ^TNthPurchaseCampaignConfigData;
 
@@ -1859,7 +1869,8 @@ const
     'customer_group_ids:TIntegerDynArray type:TMomentCampaignConfigDataType';
   _TNewClientSecretData = 'client_id:RawUtf8 client_secret:RawUtf8';
   _TNthPurchaseCampaignConfigData = 'every_n:integer gift:variant min_amount:variant ' +
-    'branch_ids:TIntegerDynArray customer_group_ids:TIntegerDynArray type:TNthPurchaseCampaignConfigDataType';
+    'branch_ids:TIntegerDynArray customer_group_ids:TIntegerDynArray type:TNthPurchaseCampaignConfigDataType ' +
+    'max_open_vouchers:variant products:array of TCampaignProductRuleData categories:TRawUtf8DynArray';
   _TPaginationLinks = 'first:variant last:variant prev:variant next:variant';
   _TPaginationMeta = 'current_page:integer last_page:integer per_page:integer ' +
     'total:integer';
